@@ -18,6 +18,8 @@ Puis ouvrir <http://localhost:8000>.
 
 ### GitHub Pages
 
+[Ouvrir la maquette interactive en ligne](https://evhsl.github.io/cite-internationale-universitaire-3D/).
+
 *Settings → Pages → Deploy from a branch*, choisir la branche `main` et le dossier `/ (root)`.
 
 Une connexion internet est nécessaire : three.js r147 vient de jsDelivr et la police Jost de Google Fonts.
@@ -62,6 +64,10 @@ Les scripts qui ont préparé les données à partir des sources IGN et OpenStre
 - Les fresques et décors sont des évocations. Les œuvres d'art du parc sont signalées par des stèles neutres.
 - La maison des étudiants chinois est représentée d'après un projet annoncé pour 2027.
 
-## Sources et licences
+## Licence et réutilisation
 
-Voir [LICENCES.md](LICENCES.md). Les crédits affichés dans la page doivent rester visibles.
+Le code original du projet est sous [licence MIT](LICENSE) (© 2026 evhsl). Tu peux le copier, le modifier, le redistribuer et l’utiliser, y compris à des fins commerciales, en conservant la mention de droit d’auteur et le texte de la licence.
+
+La licence MIT couvre les parties originales du code dans `src/`, `build.sh`, le code généré dans `index.html` et la documentation originale associée. Elle ne s’étend pas aux données, textures, images, modèles de données ni aux contenus ou bibliothèques de tiers, qui restent soumis à leurs propres conditions.
+
+Voir [LICENCES.md](LICENCES.md) pour le périmètre et les licences des sources, notamment IGN, OpenStreetMap et Poly Haven. Les crédits et les obligations d’attribution applicables aux ressources réutilisées doivent être conservés.
