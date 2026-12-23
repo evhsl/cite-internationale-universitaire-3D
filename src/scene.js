@@ -160,5 +160,5 @@ st.night=dark();
 if(st.night){document.documentElement.classList.add('night');$('sun').textContent='Jour'}
 year(2026);card();
 requestAnimationFrame(()=>setTimeout(()=>{
-  (async()=>{if(!window.THREE)throw Error('three');G=await start3D();if(st.sel)G.pick(st.sel);window.maquette=G;window.__dt=loadDT().then(()=>{window.__dtok=1;G.redraw&&G.redraw()})})().catch(e=>{console.error(e);$('msg').hidden=false;$('msg').textContent='La vue 3D n’a pas pu démarrer dans ce navigateur. La liste des maisons reste consultable.'})
+  (async()=>{if(!window.THREE)throw Error('three');G=await start3D();if(st.sel)G.pick(st.sel);window.maquette=G;window.__dt=loadDT().then(()=>{window.__dtok=1;G.redraw&&G.redraw()})})().catch(e=>{console.error(e);showModelLoadError()})
 },30));
