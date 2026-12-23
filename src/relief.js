@@ -1,0 +1,35 @@
+/* Fenêtres en relief : posées sur les façades texturées, construites seulement quand on s'approche */
+const WR={win:[80,68,96,122,2,3],tall:[84,54,88,156,2,4],sq:[74,78,108,104,2,1],small:[90,90,72,72,1,1],duo:[22,72,212,104,4,1],cross:[66,60,124,136,3,2],slot:[112,40,34,176,1,3],arch:[74,36,108,190,2,4]},SC=[[54,70],[150,96],[96,60],[30,104]],GLS={};
+function glsM(v,h,f,g){const key='gls'+v+h+f+g;if(GLS[key])return GLS[key];const S=512,B=256,[c,x]=cvs(S),[d,k]=cvs(S);
+  for(let q=0;q<4;q++){const X=(q%2)*B,Y=(q>>1)*B,G=x.createLinearGradient(X,Y,X+B*.35,Y+B);G.addColorStop(0,tint(g,.62));G.addColorStop(.45,tint(g,1.02));G.addColorStop(.5,tint(g,1.28));G.addColorStop(1,tint(g,.95));x.fillStyle=G;x.fillRect(X,Y,B,B);k.fillStyle='rgb(70,34,255)';k.fillRect(X,Y,B,B);
+    // Voilages tirés sur les côtés, ou store à demi baissé
+    if(q===1)for(const[a,w]of[[0,58],[B-58,58]])for(let i=0;i<w;i+=6){x.fillStyle=`rgba(226,222,210,${.38+.22*Math.sin(i*1.1)})`;x.fillRect(X+a+i,Y,6,B)}
+    if(q===2){x.fillStyle='rgba(214,208,192,.72)';x.fillRect(X,Y,B,B*.34);x.fillStyle='#0003';x.fillRect(X,Y+B*.34,B,6)}
+    x.fillStyle='#0007';x.fillRect(X,Y,B,14);x.fillStyle='#0003';x.fillRect(X,Y+14,B,12);x.fillRect(X,Y,12,B);
+    x.fillStyle=f;k.fillStyle='rgb(120,140,0)';const L=(a,b,w,e)=>{x.fillRect(X+a,Y+b,w,e);k.fillRect(X+a,Y+b,w,e)},e=v>2?11:15;L(0,0,e,B);L(B-e,0,e,B);L(0,0,B,12);L(0,B-15,B,15);for(let i=1;i<v;i++)L(B*i/v-e*.7,0,e*1.4,B);for(let i=1;i<h;i++)L(0,B*i/h-3,B,6)}
+  const t=tex(d);return GLS[key]=patch(new T.MeshStandardMaterial({map:tex(c,1),roughnessMap:t,bumpMap:t,bumpScale:.03,roughness:1,envMapIntensity:1.15}),2)}
+function relief(g){const by=new Map(),A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),N=new T.Vector3(),U=new T.Vector3(),V=new T.Vector3(),O=new T.Vector3(),R=new T.Vector3(),W=new T.Vector3(),E=new T.Vector3();let count=0;
+  const buf=m=>{let b=by.get(m);if(!b)by.set(m,b={p:[],n:[],u:[]});return b},list=[];for(const o of g.children)if(o.isMesh&&o.material.userData&&WR[o.material.userData.win]||o.isMesh&&o.material.userData&&o.material.userData.win==='scat')list.push(o);
+  for(const o of list){const{win,s}=o.material.userData,P=o.geometry.attributes.position,Q=o.geometry.attributes.uv,M=o.geometry.attributes.normal,def=WR[win]||[0,70,70,84,1,1],trim=!!s.t,b=trim?.2:.085,D=trim?.15:.1,tm=buf(flat(trim?s.t:s.f||'#f4f2ec')),gm=buf(glsM(s.v||def[4],win==='tall'?4:def[5],s.f||'#f4f2ec',s.g||'#34434f'));
+    for(let i=0;i+5<P.count;i+=3){
+      A.fromBufferAttribute(P,i);B.fromBufferAttribute(P,i+1);C.fromBufferAttribute(P,i+2);N.crossVectors(B.clone().sub(A),C.clone().sub(A));const ar=N.length();if(ar<.6)continue;N.divideScalar(ar);if(Math.abs(N.y)>.2)continue;
+      const a=[0,1,2].map(j=>[Q.getX(i+j),Q.getY(i+j)]),du1=a[1][0]-a[0][0],dv1=a[1][1]-a[0][1],du2=a[2][0]-a[0][0],dv2=a[2][1]-a[0][1],dt=du1*dv2-du2*dv1;if(Math.abs(dt)<1e-7)continue;
+      // La face est un rectangle : le second triangle doit suivre
+      const u0=Math.min(a[0][0],a[1][0],a[2][0]),u1=Math.max(a[0][0],a[1][0],a[2][0]),v0=Math.min(a[0][1],a[1][1],a[2][1]),v1=Math.max(a[0][1],a[1][1],a[2][1]);if(Math.abs(Math.abs(dt)-(u1-u0)*(v1-v0))>.01*(u1-u0)*(v1-v0))continue;
+      const c0=Q.getX(i+3),c1=Q.getX(i+4),c2=Q.getX(i+5);if(Math.min(c0,c1,c2)<u0-.01||Math.max(c0,c1,c2)>u1+.01)continue;A.y;i+=3;
+      const e1=B.clone().sub(A),e2=C.clone().sub(A);U.copy(e1).multiplyScalar(dv2).addScaledVector(e2,-dv1).divideScalar(dt);V.copy(e2).multiplyScalar(du1).addScaledVector(e1,-du2).divideScalar(dt);O.copy(A).addScaledVector(U,-a[0][0]).addScaledVector(V,-a[0][1]);
+      const lu=U.length(),lv=V.length();if(lu<1||lv<1)continue;R.copy(U).divideScalar(lu);W.copy(V).divideScalar(lv);const mir=E.crossVectors(R,W).dot(N)<0;if(mir)R.negate();
+      for(let ci=Math.floor(u0*2+.001);ci<u1*2-.001;ci++)for(let cj=Math.floor(v0*2+.001);cj<v1*2-.001;cj++){const px=((ci%2)+2)%2,py=1-((cj%2)+2)%2;
+        const boxes=win==='scat'?[[SC[px*2+py][0],SC[px*2+py][1],70,84]]:win==='franco'?[0,100].map(k=>[[22,44,10,56][px*2+py]+k,76,74,104]):[def];
+        for(const[bx,yy,bw,bh]of boxes){const ua=ci/2+bx/512,ub=ua+bw/512,vb=(cj+1)/2-yy/512,va=vb-bh/512;if(ua<u0||ub>u1||va<v0||vb>v1)continue;
+          const w=(ub-ua)*lu,h=(vb-va)*lv;E.copy(O).addScaledVector(U,(ua+ub)/2).addScaledVector(V,va);count++;
+          const pt=(x,y,z)=>[E.x+R.x*x+W.x*y+N.x*z,E.y+R.y*x+W.y*y+N.y*z,E.z+R.z*x+W.z*y+N.z*z],nv=(x,y,z)=>[R.x*x+W.x*y+N.x*z,R.y*x+W.y*y+N.y*z,R.z*x+W.z*y+N.z*z],quad4=(t,p,q,r,s4,n)=>{t.p.push(...p,...q,...r,...p,...r,...s4);for(let j=0;j<6;j++)t.n.push(...n);t.u.push(0,0,0,0,0,0,0,0,0,0,0,0)};
+          const hw=w/2,out=[];if(win==='arch'){const y1=h-hw;out.push([-hw,0]);for(let j=0;j<=8;j++){const t=Math.PI-j*Math.PI/8;out.push([Math.cos(t)*hw,y1+Math.sin(t)*hw])}out.push([hw,0])}else out.push([-hw,0],[-hw,h],[hw,h],[hw,0]);
+          const off=(j)=>{const p=out[j],a=out[j-1],c=out[j+1];let nx=0,ny=0;for(const[s1,s2]of[[a,p],[p,c]])if(s1&&s2){const dx=s2[0]-s1[0],dy=s2[1]-s1[1],l=Math.hypot(dx,dy);if(l<1e-4)continue;nx+=-dy/l;ny+=dx/l}const l=nx*nx+ny*ny;return[p[0]+nx*b*(a&&c?2/l:1),p[1]+ny*b*(a&&c?2/l:1)]};
+          for(let j=0;j<out.length-1;j++){const p=out[j],q=out[j+1],p2=off(j),q2=off(j+1),dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);if(l<1e-4)continue;const nx=-dy/l,ny=dx/l;quad4(tm,pt(...p2,D),pt(...p,D),pt(...q,D),pt(...q2,D),nv(0,0,1));quad4(tm,pt(...p,D),pt(...p,0),pt(...q,0),pt(...q,D),nv(-nx,-ny,0));quad4(tm,pt(...p2,0),pt(...p2,D),pt(...q2,D),pt(...q2,0),nv(nx,ny,0))}
+          {const x=hw+b+.05,z=trim?.27:.17,y=-.15;quad4(tm,pt(-x,y,z),pt(x,y,z),pt(x,0,z),pt(-x,0,z),nv(0,0,1));quad4(tm,pt(-x,0,z),pt(x,0,z),pt(x,0,0),pt(-x,0,0),nv(0,1,0));quad4(tm,pt(-x,y,0),pt(x,y,0),pt(x,y,z),pt(-x,y,z),nv(0,-1,0));for(const k of[-1,1])k<0?quad4(tm,pt(-x,y,0),pt(-x,y,z),pt(-x,0,z),pt(-x,0,0),nv(-1,0,0)):quad4(tm,pt(x,y,z),pt(x,y,0),pt(x,0,0),pt(x,0,z),nv(1,0,0))}
+          if(s.q)for(const k of[-1,1])for(let y=.05;y<h-.2;y+=.62){const x=k*(hw+b+.1),e=.12;quad4(tm,pt(x-e,y,D-.03),pt(x+e,y,D-.03),pt(x+e,y+.3,D-.03),pt(x-e,y+.3,D-.03),nv(0,0,1))}
+          // Vitrage : un des quatre états, tiré au sort de façon stable
+          const hs=Math.abs(Math.sin(ci*12.9+cj*78.2+E.x*3.1+E.z*1.7)*43758.5)%1,qd=hs<.5?0:hs<.68?1:hs<.8?2:3,ox=(Math.floor(hs*977)%40)+(qd%2)*.5,oy=(Math.floor(hs*3571)%40)+(1-(qd>>1))*.5,uv=(x,y)=>[ox+(x/w+.5)*.5,oy+y/h*.5],zf=.03;
+          for(let j=1;j<out.length-1;j++){for(const p of[out[0],out[out.length-1],out[j+1]&&j+1<out.length-1?null:out[j]]){if(!p)continue}const T3=[out[0],out[j+1],out[j]];for(const p of T3){gm.p.push(...pt(p[0],p[1],zf));gm.n.push(N.x,N.y,N.z);gm.u.push(...uv(p[0],p[1]))}}}}}}
+  const r=new T.Group();for(const[m,q]of by){if(!q.p.length)continue;const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(q.p,3));G.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));G.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));const e=new T.Mesh(G,m);e.receiveShadow=true;e.raycast=()=>{};r.add(e)}r.userData.n=count;g.add(r);return r}

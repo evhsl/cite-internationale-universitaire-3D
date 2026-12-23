@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cité universitaire en 3D</title>
+<meta name="claude:search" content="Maquette 3D interactive de la Cité internationale universitaire de Paris. On tourne autour du campus, on clique sur une maison pour voir son année, ses architectes et son histoire, et on fait défiler les années de 1925 à 2027 pour voir le quartier se construire. Vue de jour ou de nuit, visite guidée, recherche. Plan du campus, carte 3D, architecture.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--sky:#a9d6e8;--bg:#fff;--ink:#14293a;--mut:#566674;--line:#dbe2e6;--soft:#eef3f5;--acc:#bd3a20;--on:#fff}
+:root.night{color-scheme:dark;--sky:#0c1730;--bg:#14213c;--ink:#f1f4fa;--mut:#a9b5cb;--line:#2b3b5e;--soft:#1e2e50;--acc:#ffb454;--on:#1b1405}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 Jost,Futura,"Century Gothic",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template:minmax(0,1fr)/360px minmax(0,1fr)}
+#side{background:var(--bg);display:flex;flex-direction:column;z-index:3;overflow:hidden}
+#side header{padding:22px 22px 12px}
+h1{font-size:32px;line-height:1.05;font-weight:700;margin:0 0 8px;letter-spacing:-.01em}
+#side header p{margin:0;color:var(--mut)}
+#q{width:100%;height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--soft);padding:0 14px;font-size:16px}
+#tools{padding:0 22px 10px}
+#eras{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#eras button{height:44px;padding:0 12px;border-radius:8px;background:var(--soft);font-size:15px;font-weight:500}
+#eras button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#scroll{overflow-y:auto;flex:1;border-top:1px solid var(--line)}
+#list button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;width:100%;text-align:left;padding:10px 22px;min-height:44px;border-bottom:1px solid var(--line);align-items:baseline}
+#list button:hover{background:var(--soft)}
+#list b{font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+#list button.off{opacity:.5}
+#card{padding:16px 22px 26px}
+.more{display:flex;align-items:center;justify-content:space-between;width:100%}.more svg{transition:transform .2s}.more[aria-expanded=true] svg{transform:rotate(180deg)}#info{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}summary::before{content:'+';width:14px}details[open] summary::before{content:'–'}
+#card .yr{font-size:76px;line-height:.95;font-weight:700;color:var(--acc);margin:14px 0 6px;font-variant-numeric:tabular-nums}
+#card h2{font-size:27px;line-height:1.1;margin:0 0 12px}
+#card dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:7px 12px;margin:16px 0;padding:14px 0;border-block:1px solid var(--line)}
+dt{color:var(--mut)}dd{margin:0;font-weight:500}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;background:var(--soft);font-weight:500}
+.btn:hover{background:var(--line)}
+.nav{display:flex;gap:8px;margin-top:18px}.nav .btn{flex:1}
+#card a,footer a{color:inherit;text-underline-offset:3px}
+footer{padding:16px 22px 24px;color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
+#stage{position:relative;overflow:hidden;background:var(--sky)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;background:var(--bg);color:var(--ink);font-size:14px;line-height:1;font-weight:600;padding:6px 8px;border-radius:6px;box-shadow:0 1px 4px #0004;will-change:transform}
+#labels button::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:12px;margin-left:-1px;background:var(--bg)}
+#labels button.on{background:var(--acc);color:var(--on);z-index:2}
+#labels button.on::after{background:var(--acc)}
+#top{position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:2}
+#top button{height:44px;padding:0 14px;border-radius:8px;background:var(--bg);font-weight:600;box-shadow:0 1px 6px #0003}
+#comp{width:44px;padding:0!important}
+#comp svg{display:block;margin:auto}
+#time{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;background:var(--bg);border-radius:12px;padding:10px 18px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 14px;align-items:center;max-width:860px;margin:auto;box-shadow:0 2px 12px #0003}
+#play{width:48px;height:48px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center}
+#time p{margin:0;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#time strong{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+#time span{color:var(--mut);font-size:15px;text-align:right}
+#yr{width:100%;height:28px;margin:0;accent-color:var(--acc);display:block}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:18px}
+#wbar{display:none;position:absolute;left:14px;right:14px;bottom:14px;z-index:2;background:var(--bg);border-radius:12px;padding:10px;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;max-width:640px;margin:auto;box-shadow:0 2px 12px #0003}
+#wbar p{margin:0;text-align:center;line-height:1.25}#wbar p span{color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}#wbar strong{display:block;font-size:19px;font-weight:600}
+#wbar .btn{display:flex;align-items:center;gap:6px;min-height:48px}
+.walk #wbar{display:grid}.walk #time,.walk #tb{display:none}
+#tb{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;height:46px;padding:0 18px 0 14px;display:flex;align-items:center;gap:9px;border-radius:23px;background:var(--bg);font-weight:600;box-shadow:0 2px 12px #0003;white-space:nowrap}#tb:hover,#tx:hover{background:var(--soft)}#tx{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;margin-right:-8px}
+#help{display:none;width:44px;padding:0!important;font-size:19px}.walk #help{display:block}
+#pad{display:none;position:absolute;left:16px;bottom:98px;width:112px;height:112px;border-radius:50%;background:#ffffff4d;border:2px solid #ffffffb3;z-index:2;touch-action:none}
+#knob{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0005}
+#hint{position:absolute;left:14px;right:14px;bottom:100px;margin:auto;max-width:520px;z-index:2;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;text-align:left;font-size:16px;line-height:1.4}
+#plan{position:absolute;left:14px;top:14px;width:290px;z-index:2;background:var(--bg);border-radius:12px;box-shadow:0 2px 12px #0003;overflow:hidden}
+#plan.big{width:min(940px,calc(100% - 28px));top:66px;z-index:4}#plan>div{display:flex;align-items:center;gap:4px;height:44px}#plan canvas{display:block;width:100%;cursor:pointer;touch-action:manipulation}
+#plan button{height:44px;padding:0 12px;display:flex;align-items:center;gap:7px;font-weight:600}#plan button:hover{background:var(--soft)}#ps{margin:0;padding-right:4px;flex:1;text-align:right;color:var(--mut);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#plan.shut{width:auto}#plan.shut canvas,#plan.shut #pz,#plan.shut #ps{display:none}
+#labels button i{display:none;font-style:normal;font-weight:500;opacity:.75;width:52px;text-align:right;font-variant-numeric:tabular-nums}.walk #labels button i{display:inline-block}
+#labels button.hov:not(.on){background:var(--ink);color:var(--bg);z-index:2}
+#wbar .nx{display:grid;text-align:right;line-height:1.15}#wbar .nx b{font-weight:600;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wbar .nx small{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.touch{display:none}body:not(.walk) #hint{display:none}
+@media(pointer:coarse){.walk #pad{display:block}.touch{display:inline}.fine{display:none}}
+@media(max-width:899px){
+#app{grid-template:minmax(0,58fr) minmax(0,42fr)/minmax(0,1fr)}
+#stage{order:-1}
+#side header{padding:14px 16px 8px}h1{font-size:26px;margin:0}#side header p{display:none}
+#tools{padding:0 16px 8px}#eras{flex-wrap:nowrap;overflow-x:auto}#eras button{flex:none}
+#list button{padding-inline:16px}#card{padding:12px 16px 22px}#card .yr{font-size:48px;margin:8px 0 2px}footer{padding-inline:16px}
+#time{left:8px;right:8px;bottom:8px;padding:6px 12px;gap:0 12px}#time strong{font-size:21px}#play{width:44px;height:44px}
+#top{top:8px;right:8px;gap:5px}#top button{padding:0 9px;font-size:15px}#wbar{left:8px;right:8px;bottom:8px;padding:6px;gap:8px}#wbar .btn span{display:none}#wbar .btn{padding:0 14px}#wbar strong{font-size:17px}#pad{bottom:78px;left:12px;width:100px;height:100px}#knob{left:26px;top:26px}#hint{bottom:190px;font-size:15px}#plan{left:8px;top:60px;width:calc(100% - 16px)}#plan.big{width:calc(100% - 16px);top:60px}#ps{padding-right:14px}#plan #pz{display:none}
+}
+</style>
+<div id="app">
+<aside id="side" aria-label="Maisons du campus">
+<header><h1>La Cité universitaire de Paris</h1><p>Un siècle d’architecture dans un parc de 34 hectares. Tournez autour, cliquez sur une maison.</p></header>
+<div id="tools"><input id="q" type="search" placeholder="Chercher un pays, un architecte" aria-label="Chercher une maison">
+<div id="eras"></div></div>
+<div id="scroll"><div id="card" hidden></div><div id="list"></div>
+<footer>© IGN, <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>, Poly Haven<details><summary>Sources et crédits</summary>Briques, pierres, enduits, toitures et sols : textures photographiques génériques de <a href="https://polyhaven.com/license">Poly Haven</a> (CC0), teintées pour chaque maison ; ce ne sont pas des relevés des matériaux d’origine. Emprises : IGN, BD TOPO. Hauteurs, toits et arbres : IGN, LiDAR HD. Relief : IGN, LiDAR HD. Sol redessiné d’après BD TOPO et la photo aérienne IGN. Haies, buis, murets, clôtures, escaliers, bancs, lampadaires et essences d’arbres : © <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a> (ODbL) ; les bases adaptées sont parc.json et, pour les lampadaires et les essences, campus.json. Œuvres d’art signalées par une stèle neutre. Dates, architectes et logements : fiches de la <a href="https://www.ciup.fr/maisons-liste/">Cité internationale</a>, consultées en décembre 2026. Façades dessinées d’après des photos (CIUP, Ville de Paris, Wikimedia Commons), consultées comme référence et non reproduites : fenêtres et arrières restent approchés, sauf au Collège néerlandais, modélisé en détail. Les maisons hors campus (Bréhat, 19e arrondissement) ne sont pas représentées, ni les murets et petits talus. Quand une maison est choisie, les arbres qui la cachent disparaissent. Sur la frise, seules les maisons changent.</details></footer></div>
+</aside>
+<main id="stage"><canvas id="cv" tabindex="0" aria-label="Maquette 3D du campus"></canvas><div id="labels"></div>
+<div id="top"><button id="walkb">À pied</button><button id="tour">Visite guidée</button><button id="sun">Nuit</button><button id="help" aria-expanded="false" aria-controls="hint" aria-label="Comment se déplacer" title="Comment se déplacer">?</button><button id="comp" aria-label="Revenir à la vue d’ensemble" title="Vue d’ensemble"><svg width="30" height="30" viewBox="-15 -15 30 30"><g id="needle"><path d="M0-13 5 0H-5Z" fill="var(--acc)"/><path d="M0 13 5 0H-5Z" fill="var(--mut)"/></g></svg></button></div>
+<button id="tb" aria-expanded="false" aria-controls="time"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.500a7.500 7.500 0 1 1-7.200 5.400M10 5.500V10l3.200 2M2 3.500l.7 4.500 4.400-.9" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="tl">Remonter le temps</span></button><div id="time" hidden><button id="play" aria-label="Voir le campus se construire"><svg width="18" height="18" viewBox="0 0 18 18"><path id="pi" d="M4 1 16 9 4 17Z" fill="currentColor"/></svg></button><div><p><strong id="yl">2026</strong><span id="yc"></span></p><input id="yr" type="range" min="1925" max="2027" value="2026" aria-label="Année"></div><button id="tx" aria-label="Fermer la frise"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<div id="wbar"><button class="btn" data-step="-1" aria-label="Maison précédente sur le parcours"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 3 5.5 10l7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><p aria-live="polite"><span><span id="wt"></span> <span id="wd"></span></span><strong id="wn"></strong></p><button class="btn" data-step="1" aria-label="Maison suivante sur le parcours"><span class="nx"><b id="wx"></b><small id="wy"></small></span><svg width="20" height="20" viewBox="0 0 20 20"><path d="m7.5 3 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div>
+<div id="pad" aria-hidden="true"><i id="knob"></i></div><button id="hint" hidden><span class="fine">Glissez pour regarder autour de vous, cliquez au sol ou sur une maison pour y aller. Au clavier : ZQSD ou les flèches, Maj pour courir.</span><span class="touch">Glissez pour regarder, touchez le sol ou une maison pour y aller. La manette fait avancer et tourner.</span></button>
+<section id="plan" class="shut" aria-label="Plan du campus"><div><button id="pt" aria-expanded="false" aria-label="Ouvrir le plan"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Plan</span></button><p id="ps"></p><button id="pz" aria-label="Agrandir le plan"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 2h5v5M7 16H2v-5M16 2l-5.500 5.500M2 16l5.500-5.500" fill="none" stroke="currentColor" stroke-width="1.900"/></svg></button></div><canvas id="pc" role="img" aria-label="Plan du campus : cliquez une maison pour vous y rendre. La liste des maisons donne les mêmes accès."></canvas></section>
+<p id="msg">Construction de la maquette…</p></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
